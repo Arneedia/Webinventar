@@ -34,6 +34,12 @@ interface OfficeItem {
   modell: string | null;
   anschaffungsdatum: string | null;
   anschaffungspreis: number | null;
+  nettoPreis: number | null;
+  bruttoPreis: number | null;
+  breite: number | null;
+  hoehe: number | null;
+  tiefe: number | null;
+  wodisNr: string | null;
   zustand: string | null;
   raumId: number | null;
   raumName: string | null;
@@ -107,6 +113,12 @@ type ItemForm = {
   modell: string;
   anschaffungsdatum: string;
   anschaffungspreis: string;
+  nettoPreis: string;
+  bruttoPreis: string;
+  breite: string;
+  hoehe: string;
+  tiefe: string;
+  wodisNr: string;
   zustand: string;
   raumId: string;
   benutzerId: string;
@@ -133,6 +145,12 @@ const emptyForm: ItemForm = {
   modell: '',
   anschaffungsdatum: '',
   anschaffungspreis: '',
+  nettoPreis: '',
+  bruttoPreis: '',
+  breite: '',
+  hoehe: '',
+  tiefe: '',
+  wodisNr: '',
   zustand: 'GUT',
   raumId: '',
   benutzerId: '',
@@ -170,6 +188,12 @@ const itemToForm = (item: OfficeItem): ItemForm => ({
   modell: item.modell ?? '',
   anschaffungsdatum: item.anschaffungsdatum ? new Date(item.anschaffungsdatum).toISOString().split('T')[0] : '',
   anschaffungspreis: item.anschaffungspreis != null ? String(item.anschaffungspreis) : '',
+  nettoPreis: item.nettoPreis != null ? String(item.nettoPreis) : '',
+  bruttoPreis: item.bruttoPreis != null ? String(item.bruttoPreis) : '',
+  breite: item.breite != null ? String(item.breite) : '',
+  hoehe: item.hoehe != null ? String(item.hoehe) : '',
+  tiefe: item.tiefe != null ? String(item.tiefe) : '',
+  wodisNr: item.wodisNr ?? '',
   zustand: item.zustand || 'GUT',
   raumId: item.raumId ? String(item.raumId) : '',
   benutzerId: item.benutzerId ? String(item.benutzerId) : '',
@@ -186,6 +210,12 @@ const formToPayload = (form: ItemForm) => ({
   modell: form.modell.trim() || null,
   anschaffungsdatum: form.anschaffungsdatum || null,
   anschaffungspreis: form.anschaffungspreis ? Number(form.anschaffungspreis) : null,
+  nettoPreis: form.nettoPreis ? Number(form.nettoPreis) : null,
+  bruttoPreis: form.bruttoPreis ? Number(form.bruttoPreis) : null,
+  breite: form.breite ? Number(form.breite) : null,
+  hoehe: form.hoehe ? Number(form.hoehe) : null,
+  tiefe: form.tiefe ? Number(form.tiefe) : null,
+  wodisNr: form.wodisNr || null,
   zustand: form.zustand || 'GUT',
   raumId: form.raumId ? Number(form.raumId) : null,
   benutzerId: form.benutzerId ? Number(form.benutzerId) : null,
@@ -334,6 +364,17 @@ function ItemFormFields({
           />
         </div>
         <div>
+          <label className={label}>WODIS Nr.</label>
+          <input
+            type="text"
+            value={form.wodisNr}
+            onChange={(e) => set('wodisNr')(e.target.value)}
+            placeholder="z.B. 2026000001"
+            className={inputClass}
+            maxLength={10}
+          />
+        </div>
+        <div>
           <label className={label}>Anschaffungsdatum</label>
           <input
             type="date"
@@ -350,6 +391,61 @@ function ItemFormFields({
             min="0"
             value={form.anschaffungspreis}
             onChange={(e) => set('anschaffungspreis')(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={label}>Netto-Preis (€)</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.nettoPreis}
+            onChange={(e) => set('nettoPreis')(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={label}>Brutto-Preis (€)</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.bruttoPreis}
+            onChange={(e) => set('bruttoPreis')(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={label}>Breite (cm)</label>
+          <input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.breite}
+            onChange={(e) => set('breite')(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={label}>Höhe (cm)</label>
+          <input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.hoehe}
+            onChange={(e) => set('hoehe')(e.target.value)}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={label}>Tiefe (cm)</label>
+          <input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.tiefe}
+            onChange={(e) => set('tiefe')(e.target.value)}
             className={inputClass}
           />
         </div>
@@ -549,7 +645,7 @@ export default function OfficeInventoryPage() {
     const result = items.filter((item) => {
       if (
         term &&
-        ![item.bezeichnung, item.inventarNr, item.seriennummer, item.hersteller, item.modell, item.benutzerName]
+        ![item.bezeichnung, item.inventarNr, item.seriennummer, item.wodisNr, item.hersteller, item.modell, item.benutzerName]
           .some((field) => field?.toLowerCase().includes(term))
       ) {
         return false;
@@ -895,6 +991,24 @@ export default function OfficeInventoryPage() {
               <div>
                 <div className="text-gray-500">Anschaffungspreis</div>
                 <div className="font-medium text-gray-900">{formatCurrency(selectedItem.anschaffungspreis)}</div>
+              </div>
+              <div>
+                <div className="text-gray-500">WODIS Nr.</div>
+                <div className="font-medium text-gray-900 truncate">{selectedItem.wodisNr || '—'}</div>
+              </div>
+              <div>
+                <div className="text-gray-500">Netto / Brutto</div>
+                <div className="font-medium text-gray-900">
+                  {formatCurrency(selectedItem.nettoPreis)} / {formatCurrency(selectedItem.bruttoPreis)}
+                </div>
+              </div>
+              <div>
+                <div className="text-gray-500">Maße (B×H×T)</div>
+                <div className="font-medium text-gray-900">
+                  {[selectedItem.breite, selectedItem.hoehe, selectedItem.tiefe].some((v) => v != null)
+                    ? `${selectedItem.breite ?? '?'} × ${selectedItem.hoehe ?? '?'} × ${selectedItem.tiefe ?? '?'} cm`
+                    : '—'}
+                </div>
               </div>
               <div>
                 <div className="text-gray-500">Zuletzt geändert</div>

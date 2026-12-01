@@ -40,6 +40,12 @@ export default function NewOfficeInventoryPage() {
   const [modell, setModell] = useState('');
   const [anschaffungsdatum, setAnschaffungsdatum] = useState('');
   const [anschaffungspreis, setAnschaffungspreis] = useState('');
+  const [nettoPreis, setNettoPreis] = useState('');
+  const [bruttoPreis, setBruttoPreis] = useState('');
+  const [breite, setBreite] = useState('');
+  const [hoehe, setHoehe] = useState('');
+  const [tiefe, setTiefe] = useState('');
+  const [wodisNr, setWodisNr] = useState('');
   const [zustand, setZustand] = useState('GUT');
   const [raumId, setRaumId] = useState('');
   const [benutzerId, setBenutzerId] = useState('');
@@ -115,6 +121,12 @@ export default function NewOfficeInventoryPage() {
           modell: modell || null,
           anschaffungsdatum: anschaffungsdatum || null,
           anschaffungspreis: anschaffungspreis ? parseFloat(anschaffungspreis) : null,
+          nettoPreis: nettoPreis ? parseFloat(nettoPreis) : null,
+          bruttoPreis: bruttoPreis ? parseFloat(bruttoPreis) : null,
+          breite: breite ? parseFloat(breite) : null,
+          hoehe: hoehe ? parseFloat(hoehe) : null,
+          tiefe: tiefe ? parseFloat(tiefe) : null,
+          wodisNr: wodisNr || null,
           zustand,
           raumId: raumId ? parseInt(raumId) : null,
           benutzerId: benutzerId ? parseInt(benutzerId) : null,
@@ -219,6 +231,18 @@ export default function NewOfficeInventoryPage() {
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">WODIS Nr.</label>
+            <input
+              type="text"
+              value={wodisNr}
+              onChange={(e) => setWodisNr(e.target.value)}
+              placeholder="z.B. 2026000001"
+              maxLength={10}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Hersteller</label>
             <input
               type="text"
@@ -253,8 +277,69 @@ export default function NewOfficeInventoryPage() {
             <input
               type="number"
               step="0.01"
+              min="0"
               value={anschaffungspreis}
               onChange={(e) => setAnschaffungspreis(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Netto-Preis (€)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={nettoPreis}
+              onChange={(e) => setNettoPreis(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Brutto-Preis (€)</label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={bruttoPreis}
+              onChange={(e) => setBruttoPreis(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Breite (cm)</label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={breite}
+              onChange={(e) => setBreite(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Höhe (cm)</label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={hoehe}
+              onChange={(e) => setHoehe(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Tiefe (cm)</label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={tiefe}
+              onChange={(e) => setTiefe(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             />
           </div>

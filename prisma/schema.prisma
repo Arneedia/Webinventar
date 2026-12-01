@@ -447,6 +447,12 @@ model BueroInventar {
   Modell          String?
   Anschaffungsdatum DateTime?
   Anschaffungspreis Decimal?
+  NettoPreis      Decimal?
+  BruttoPreis     Decimal?
+  Breite          Decimal?
+  Hoehe           Decimal?
+  Tiefe           Decimal?
+  WODISNr         String?          @unique
   Zustand         String?
   RaumID          Int?
   BenutzerID      Int?

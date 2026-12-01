@@ -48,6 +48,12 @@ interface OfficeItem {
   Modell: string | null;
   Anschaffungsdatum: string | null;
   Anschaffungspreis: number | null;
+  NettoPreis: number | null;
+  BruttoPreis: number | null;
+  Breite: number | null;
+  Hoehe: number | null;
+  Tiefe: number | null;
+  WODISNr: string | null;
   Zustand: string | null;
   RaumID: number | null;
   BenutzerID: number | null;
@@ -83,6 +89,12 @@ export default function EditOfficeInventoryPage() {
     modell: '',
     anschaffungsdatum: '',
     anschaffungspreis: '',
+    nettoPreis: '',
+    bruttoPreis: '',
+    breite: '',
+    hoehe: '',
+    tiefe: '',
+    wodisNr: '',
     zustand: 'GUT',
     raumId: '',
     benutzerId: '',
@@ -181,6 +193,12 @@ export default function EditOfficeInventoryPage() {
         modell: data.Modell || '',
         anschaffungsdatum: formattedDate,
         anschaffungspreis: data.Anschaffungspreis ? String(data.Anschaffungspreis) : '',
+        nettoPreis: data.NettoPreis != null ? String(data.NettoPreis) : '',
+        bruttoPreis: data.BruttoPreis != null ? String(data.BruttoPreis) : '',
+        breite: data.Breite != null ? String(data.Breite) : '',
+        hoehe: data.Hoehe != null ? String(data.Hoehe) : '',
+        tiefe: data.Tiefe != null ? String(data.Tiefe) : '',
+        wodisNr: data.WODISNr || '',
         zustand: data.Zustand || 'GUT',
         raumId: data.RaumID ? String(data.RaumID) : '',
         benutzerId: data.BenutzerID ? String(data.BenutzerID) : '',
@@ -255,6 +273,12 @@ export default function EditOfficeInventoryPage() {
         modell: formData.modell || null,
         anschaffungsdatum: formData.anschaffungsdatum || null,
         anschaffungspreis: formData.anschaffungspreis ? Number(formData.anschaffungspreis) : null,
+        nettoPreis: formData.nettoPreis ? Number(formData.nettoPreis) : null,
+        bruttoPreis: formData.bruttoPreis ? Number(formData.bruttoPreis) : null,
+        breite: formData.breite ? Number(formData.breite) : null,
+        hoehe: formData.hoehe ? Number(formData.hoehe) : null,
+        tiefe: formData.tiefe ? Number(formData.tiefe) : null,
+        wodisNr: formData.wodisNr || null,
         zustand: formData.zustand || 'GUT',
         raumId: formData.raumId ? Number(formData.raumId) : null,
         benutzerId: formData.benutzerId ? Number(formData.benutzerId) : null,
@@ -488,6 +512,20 @@ export default function EditOfficeInventoryPage() {
             />
           </div>
 
+          {/* WODIS Nr. */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              WODIS Nr.
+            </label>
+            <input
+              type="text"
+              value={formData.wodisNr}
+              onChange={(e) => setFormData(prev => ({ ...prev, wodisNr: e.target.value }))}
+              maxLength={10}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
           {/* Anschaffungsdatum */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -514,6 +552,83 @@ export default function EditOfficeInventoryPage() {
               onChange={(e) => setFormData(prev => ({ ...prev, anschaffungspreis: e.target.value }))}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
               placeholder="0.00"
+            />
+          </div>
+
+          {/* Netto-Preis */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Netto-Preis (€)
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={formData.nettoPreis}
+              onChange={(e) => setFormData(prev => ({ ...prev, nettoPreis: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              placeholder="0.00"
+            />
+          </div>
+
+          {/* Brutto-Preis */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Brutto-Preis (€)
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={formData.bruttoPreis}
+              onChange={(e) => setFormData(prev => ({ ...prev, bruttoPreis: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              placeholder="0.00"
+            />
+          </div>
+
+          {/* Breite */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Breite (cm)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={formData.breite}
+              onChange={(e) => setFormData(prev => ({ ...prev, breite: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Höhe */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Höhe (cm)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={formData.hoehe}
+              onChange={(e) => setFormData(prev => ({ ...prev, hoehe: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* Tiefe */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Tiefe (cm)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              min="0"
+              value={formData.tiefe}
+              onChange={(e) => setFormData(prev => ({ ...prev, tiefe: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             />
           </div>
 
