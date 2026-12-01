@@ -17,7 +17,19 @@ export async function GET(req: NextRequest, context: RouteContext) {
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.message }, { status: auth.status });
   }
-  if (!userHasAnyPermission(auth.user, [AvailablePermissions.MASTER_DATA_VIEW, AvailablePermissions.RELATIONS_VIEW, AvailablePermissions.RELATIONS_DEVICES_VIEW, AvailablePermissions.RELATIONS_OFFICE_VIEW])) {
+  if (!userHasAnyPermission(auth.user, [
+    AvailablePermissions.MASTER_DATA_VIEW,
+    AvailablePermissions.RELATIONS_VIEW,
+    AvailablePermissions.RELATIONS_DEVICES_VIEW,
+    AvailablePermissions.RELATIONS_OFFICE_VIEW,
+    AvailablePermissions.DEVICES_VIEW,
+    AvailablePermissions.DEVICES_EDIT,
+    AvailablePermissions.DEVICES_CREATE,
+    AvailablePermissions.OFFICE_INVENTORY_VIEW,
+    AvailablePermissions.OFFICE_INVENTORY_EDIT,
+    AvailablePermissions.OFFICE_INVENTORY_CREATE,
+    AvailablePermissions.INVENTUR_MANAGE,
+  ])) {
     return NextResponse.json({ error: 'Keine Berechtigung' }, { status: 403 });
   }
 

@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
     const items = await prisma.bueroInventar.findMany({
       include: {
         Kategorie: true,
+        Farbe: true,
         Raum: {
           include: {
             GS: true,
@@ -38,6 +39,8 @@ export async function GET(req: NextRequest) {
       id: item.ID,
       kategorieId: item.KategorieID,
       kategorieName: item.Kategorie.Name,
+      farbeId: item.FarbeID,
+      farbeName: item.Farbe?.Name ?? null,
       bezeichnung: item.Bezeichnung,
       beschreibung: item.Beschreibung,
       inventarNr: item.InventarNr,
@@ -100,6 +103,7 @@ export async function POST(req: NextRequest) {
       tiefe,
       wodisNr,
       zustand,
+      farbeId,
       raumId,
       benutzerId,
       notiz,
@@ -127,12 +131,14 @@ export async function POST(req: NextRequest) {
         Tiefe: tiefe,
         WODISNr: wodisNr || null,
         Zustand: zustand || 'GUT',
+        FarbeID: farbeId ?? null,
         RaumID: raumId,
         BenutzerID: benutzerId,
         Notiz: notiz,
       },
       include: {
         Kategorie: true,
+        Farbe: true,
         Raum: true,
         Benutzer: true,
       },

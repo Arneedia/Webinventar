@@ -14,6 +14,7 @@ import {
   ChevronDown,
   ChevronsUpDown,
   ChevronRight,
+  Copy,
   X,
 } from 'lucide-react';
 import RoomUserSelects from '../components/RoomUserSelects';
@@ -41,6 +42,8 @@ interface OfficeItem {
   tiefe: number | null;
   wodisNr: string | null;
   zustand: string | null;
+  farbeId: number | null;
+  farbeName: string | null;
   raumId: number | null;
   raumName: string | null;
   raumStandort: string | null;
@@ -120,6 +123,7 @@ type ItemForm = {
   tiefe: string;
   wodisNr: string;
   zustand: string;
+  farbeId: string;
   raumId: string;
   benutzerId: string;
   notiz: string;
@@ -152,6 +156,7 @@ const emptyForm: ItemForm = {
   tiefe: '',
   wodisNr: '',
   zustand: 'GUT',
+  farbeId: '',
   raumId: '',
   benutzerId: '',
   notiz: '',
@@ -195,6 +200,7 @@ const itemToForm = (item: OfficeItem): ItemForm => ({
   tiefe: item.tiefe != null ? String(item.tiefe) : '',
   wodisNr: item.wodisNr ?? '',
   zustand: item.zustand || 'GUT',
+  farbeId: item.farbeId ? String(item.farbeId) : '',
   raumId: item.raumId ? String(item.raumId) : '',
   benutzerId: item.benutzerId ? String(item.benutzerId) : '',
   notiz: item.notiz ?? '',
@@ -217,6 +223,7 @@ const formToPayload = (form: ItemForm) => ({
   tiefe: form.tiefe ? Number(form.tiefe) : null,
   wodisNr: form.wodisNr || null,
   zustand: form.zustand || 'GUT',
+  farbeId: form.farbeId ? Number(form.farbeId) : null,
   raumId: form.raumId ? Number(form.raumId) : null,
   benutzerId: form.benutzerId ? Number(form.benutzerId) : null,
   notiz: form.notiz || null,
@@ -254,6 +261,7 @@ interface ItemFormFieldsProps {
   form: ItemForm;
   setForm: React.Dispatch<React.SetStateAction<ItemForm>>;
   categories: Category[];
+  farben: Option[];
   rooms: RoomOption[];
   users: UserOption[];
   manufacturers: Option[];
@@ -268,6 +276,7 @@ function ItemFormFields({
   form,
   setForm,
   categories,
+  farben,
   rooms,
   users,
   manufacturers,
@@ -330,6 +339,17 @@ function ItemFormFields({
             className="text-xs"
           />
           {select.hint && <p className="text-[10px] text-gray-500 mt-0.5">{select.hint}</p>}
+        </div>
+        <div>
+          <label className={label}>Farbe</label>
+          <SearchableSelect
+            options={farben.map((f) => ({ value: String(f.id), label: f.name }))}
+            value={form.farbeId}
+            onChange={set('farbeId')}
+            placeholder="-- Keine Farbe --"
+            searchPlaceholder="Farbe suchen..."
+            className="text-xs"
+          />
         </div>
         <div>
           <label className={label}>Inventarnummer</label>
@@ -481,6 +501,7 @@ export default function OfficeInventoryPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [farben, setFarben] = useState<Option[]>([]);
   const [users, setUsers] = useState<UserOption[]>([]);
   const [rooms, setRooms] = useState<RoomOption[]>([]);
   const [manufacturers, setManufacturers] = useState<Option[]>([]);
@@ -570,13 +591,17 @@ export default function OfficeInventoryPage() {
     loadMasterData().catch((err) => console.error('Fehler beim Laden der Stammdaten:', err));
 
     (async () => {
-      const [catRes, userRes, roomRes, meRes] = await Promise.all([
+      const [catRes, farbeRes, userRes, roomRes, meRes] = await Promise.all([
         fetch('/api/office-categories'),
+        fetch('/api/office-farben'),
         fetch('/api/inventory-users'),
         fetch('/api/rooms'),
         fetch('/api/auth/me'),
       ]);
       if (catRes.ok) setCategories(await catRes.json());
+      if (farbeRes.ok) {
+        setFarben(((await farbeRes.json()) ?? []).map((f: any) => ({ id: f.ID, name: f.Name })));
+      }
       if (userRes.ok) {
         setUsers(
           ((await userRes.json()).users ?? []).map((u: any) => ({
@@ -797,6 +822,28 @@ export default function OfficeInventoryPage() {
     setActionError(null);
   };
 
+  // Stammdaten des ausgewählten Eintrags als Vorlage für einen neuen Eintrag übernehmen
+  const useItemAsTemplate = () => {
+    if (!selectedItem) return;
+    setNewItem({
+      ...emptyForm,
+      kategorieId: String(selectedItem.kategorieId ?? ''),
+      hersteller: selectedItem.hersteller ?? '',
+      modell: selectedItem.modell ?? '',
+      breite: selectedItem.breite != null ? String(selectedItem.breite) : '',
+      hoehe: selectedItem.hoehe != null ? String(selectedItem.hoehe) : '',
+      tiefe: selectedItem.tiefe != null ? String(selectedItem.tiefe) : '',
+      zustand: selectedItem.zustand || 'GUT',
+      farbeId: selectedItem.farbeId ? String(selectedItem.farbeId) : '',
+    });
+    setIsEditing(false);
+    setCreating(true);
+    setActionError(null);
+    requestAnimationFrame(() => {
+      document.getElementById('office-inventory-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const reloadMovements = async (id: number) => {
     const res = await fetch(`/api/office-inventory/${id}`);
     if (res.ok) setMovements((await res.json()).Bewegungen ?? []);
@@ -874,6 +921,7 @@ export default function OfficeInventoryPage() {
     RUECKGABE: 'Rückgabe',
     STANDORTWECHSEL: 'Standortwechsel',
     ABGANG: 'Abgeschrieben',
+    ZUSTANDSAENDERUNG: 'Zustandsänderung',
   };
 
   const describeMovement = (m: Movement) => {
@@ -893,7 +941,7 @@ export default function OfficeInventoryPage() {
 
   const events = [...movements].sort((a, b) => b.ID - a.ID);
 
-  const formFieldProps = { categories, rooms, users, manufacturers, models, hsModRelations, katRelations };
+  const formFieldProps = { categories, farben, rooms, users, manufacturers, models, hsModRelations, katRelations };
 
   const SortHeader = ({ column, label }: { column: SortColumn; label: string }) => (
     <th
@@ -923,16 +971,29 @@ export default function OfficeInventoryPage() {
             <UserRound className="w-4 h-4 text-primary-dark" />
             Stammdaten & Zuordnung
           </h2>
-          {selectedItem && !selectedItem.abgang && canEdit && !isEditing && (
-            <button
-              type="button"
-              onClick={startEdit}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
-            >
-              <Edit2 className="w-3 h-3" />
-              Bearbeiten
-            </button>
-          )}
+          <div className="flex items-center gap-1.5">
+            {selectedItem && canCreate && (
+              <button
+                type="button"
+                onClick={useItemAsTemplate}
+                className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+                title="Kategorie, Hersteller, Modell und Maße ins Anlegeformular übernehmen"
+              >
+                <Copy className="w-3 h-3" />
+                Als Vorlage
+              </button>
+            )}
+            {selectedItem && !selectedItem.abgang && canEdit && !isEditing && (
+              <button
+                type="button"
+                onClick={startEdit}
+                className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+              >
+                <Edit2 className="w-3 h-3" />
+                Bearbeiten
+              </button>
+            )}
+          </div>
         </div>
 
         {!selectedItem ? (
@@ -995,6 +1056,10 @@ export default function OfficeInventoryPage() {
                     ? `${selectedItem.breite ?? '?'} × ${selectedItem.hoehe ?? '?'} × ${selectedItem.tiefe ?? '?'} cm`
                     : '—'}
                 </div>
+              </div>
+              <div>
+                <div className="text-gray-500">Farbe</div>
+                <div className="font-medium text-gray-900">{selectedItem.farbeName || '—'}</div>
               </div>
               <div>
                 <div className="text-gray-500">Zuletzt geändert</div>
@@ -1213,7 +1278,7 @@ export default function OfficeInventoryPage() {
                   <li key={m.ID} className="ml-3">
                     <span
                       className={`absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full border-2 border-white ${
-                        m.Typ === 'ABGANG' ? 'bg-gray-500' : 'bg-primary'
+                        m.Typ === 'ABGANG' ? 'bg-gray-500' : m.Typ === 'ZUSTANDSAENDERUNG' ? 'bg-amber-500' : 'bg-primary'
                       }`}
                     />
                     <div className="flex items-baseline justify-between gap-2 text-xs">
@@ -1284,7 +1349,7 @@ export default function OfficeInventoryPage() {
 
           <div className="flex flex-col lg:flex-row gap-6">
             {/* Liste, Filter & Neuanlage */}
-            <section className="flex-1 min-w-0 flex flex-col gap-4">
+            <section id="office-inventory-section" className="flex-1 min-w-0 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                   <Package className="w-4 h-4 text-primary-dark" />

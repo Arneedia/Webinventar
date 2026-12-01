@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { Database, MonitorSmartphone, UserRound, History, AlertTriangle, Plus, RefreshCw, Package, Undo2, XCircle, X, ChevronRight, QrCode, MapPin, ClipboardList, ArrowUpRight, ArrowDownLeft, Repeat, FileText, User, Calendar, CheckCircle2, Clock, FileEdit, Archive, Edit2, ChevronUp, ChevronDown, ChevronsUpDown, Search } from 'lucide-react';
+import { Database, MonitorSmartphone, UserRound, History, AlertTriangle, Plus, RefreshCw, Package, Undo2, XCircle, X, ChevronRight, QrCode, MapPin, ClipboardList, ArrowUpRight, ArrowDownLeft, Repeat, FileText, User, Calendar, CheckCircle2, Clock, FileEdit, Archive, Edit2, Copy, ChevronUp, ChevronDown, ChevronsUpDown, Search } from 'lucide-react';
 import StickerModal from '../components/StickerModal';
 import RoomUserSelects from '../components/RoomUserSelects';
 import SearchableSelect from '../components/SearchableSelect';
@@ -781,6 +781,31 @@ export default function DeviceManagementPage() {
   const handleCancelEditDevice = () => {
     setIsEditingDevice(false);
     setEditDeviceError(null);
+  };
+
+  // Hardware-Typ, Hersteller und Modell des ausgewählten Geräts als Vorlage übernehmen
+  const useDeviceAsTemplate = () => {
+    if (!selectedDevice) return;
+    setNewDevice({
+      HWID: selectedDevice.hwId ? String(selectedDevice.hwId) : '',
+      HSID: selectedDevice.hsId ? String(selectedDevice.hsId) : '',
+      MODID: selectedDevice.modelId ? String(selectedDevice.modelId) : '',
+      SNO: '',
+      Preis: '',
+      Zugang: '',
+      EAN: '',
+      IMEI1: '',
+      IMEI2: '',
+      RaumID: '',
+      BenutzerID: '',
+      WODISNr: '',
+    });
+    setIsEditingDevice(false);
+    setCreating(true);
+    setActionError(null);
+    requestAnimationFrame(() => {
+      document.getElementById('device-detail-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleSaveDeviceEdit = async () => {
@@ -1993,17 +2018,30 @@ export default function DeviceManagementPage() {
                     <UserRound className="w-4 h-4 text-primary-dark" />
                     Zuordnung & Status
                   </h2>
-                  {selectedDevice && canEditDevices && !isEditingDevice && (
-                    <button
-                      type="button"
-                      onClick={handleStartEditDevice}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
-                      title="Gerätedaten bearbeiten"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                      Bearbeiten
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {selectedDevice && canCreateDevices && (
+                      <button
+                        type="button"
+                        onClick={useDeviceAsTemplate}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+                        title="Hardware-Typ, Hersteller und Modell ins Anlegeformular übernehmen"
+                      >
+                        <Copy className="w-3 h-3" />
+                        Als Vorlage
+                      </button>
+                    )}
+                    {selectedDevice && canEditDevices && !isEditingDevice && (
+                      <button
+                        type="button"
+                        onClick={handleStartEditDevice}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+                        title="Gerätedaten bearbeiten"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        Bearbeiten
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {selectedDevice ? (
@@ -2673,16 +2711,28 @@ export default function DeviceManagementPage() {
                     <UserRound className="w-4 h-4 text-primary-dark" />
                     Gerätedaten
                   </h3>
-                  {canEditDevices && !isEditingDevice && (
-                    <button
-                      type="button"
-                      onClick={handleStartEditDevice}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                      Bearbeiten
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {selectedDevice && canCreateDevices && (
+                      <button
+                        type="button"
+                        onClick={useDeviceAsTemplate}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+                      >
+                        <Copy className="w-3 h-3" />
+                        Als Vorlage
+                      </button>
+                    )}
+                    {canEditDevices && !isEditingDevice && (
+                      <button
+                        type="button"
+                        onClick={handleStartEditDevice}
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-primary-dark bg-primary/10 rounded-lg hover:bg-primary/20"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        Bearbeiten
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {!isEditingDevice ? (

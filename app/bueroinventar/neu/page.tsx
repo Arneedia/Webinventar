@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
+import SearchableSelect from '../../components/SearchableSelect';
 
 interface Category {
   ID: number;
@@ -28,6 +29,7 @@ export default function NewOfficeInventoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [farben, setFarben] = useState<Category[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
 
@@ -47,12 +49,14 @@ export default function NewOfficeInventoryPage() {
   const [tiefe, setTiefe] = useState('');
   const [wodisNr, setWodisNr] = useState('');
   const [zustand, setZustand] = useState('GUT');
+  const [farbeId, setFarbeId] = useState('');
   const [raumId, setRaumId] = useState('');
   const [benutzerId, setBenutzerId] = useState('');
   const [notiz, setNotiz] = useState('');
 
   useEffect(() => {
     loadCategories();
+    loadFarben();
     loadUsers();
     loadRooms();
   }, []);
@@ -66,6 +70,17 @@ export default function NewOfficeInventoryPage() {
       }
     } catch (err) {
       console.error('Fehler beim Laden der Kategorien:', err);
+    }
+  }
+
+  async function loadFarben() {
+    try {
+      const res = await fetch('/api/office-farben');
+      if (res.ok) {
+        setFarben(await res.json());
+      }
+    } catch (err) {
+      console.error('Fehler beim Laden der Farben:', err);
     }
   }
 
@@ -128,6 +143,7 @@ export default function NewOfficeInventoryPage() {
           tiefe: tiefe ? parseFloat(tiefe) : null,
           wodisNr: wodisNr || null,
           zustand,
+          farbeId: farbeId ? parseInt(farbeId) : null,
           raumId: raumId ? parseInt(raumId) : null,
           benutzerId: benutzerId ? parseInt(benutzerId) : null,
           notiz: notiz || null,
@@ -261,6 +277,17 @@ export default function NewOfficeInventoryPage() {
               value={modell}
               onChange={(e) => setModell(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Farbe</label>
+            <SearchableSelect
+              options={farben.map((f) => ({ value: String(f.ID), label: f.Name }))}
+              value={farbeId}
+              onChange={setFarbeId}
+              placeholder="-- Keine Farbe --"
+              searchPlaceholder="Farbe suchen..."
             />
           </div>
 

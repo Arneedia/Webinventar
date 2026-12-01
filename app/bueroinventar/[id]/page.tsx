@@ -55,6 +55,7 @@ interface OfficeItem {
   Tiefe: number | null;
   WODISNr: string | null;
   Zustand: string | null;
+  FarbeID: number | null;
   RaumID: number | null;
   BenutzerID: number | null;
   Notiz: string | null;
@@ -71,6 +72,7 @@ export default function EditOfficeInventoryPage() {
   const [success, setSuccess] = useState<string | null>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [farben, setFarben] = useState<Category[]>([]);
   const [users, setUsers] = useState<UserOption[]>([]);
   const [rooms, setRooms] = useState<RoomOption[]>([]);
   const [manufacturers, setManufacturers] = useState<ManufacturerOption[]>([]);
@@ -96,6 +98,7 @@ export default function EditOfficeInventoryPage() {
     tiefe: '',
     wodisNr: '',
     zustand: 'GUT',
+    farbeId: '',
     raumId: '',
     benutzerId: '',
     notiz: '',
@@ -104,6 +107,7 @@ export default function EditOfficeInventoryPage() {
   useEffect(() => {
     loadItem();
     loadCategories();
+    loadFarben();
     loadUsers();
     loadRooms();
     loadManufacturers();
@@ -200,6 +204,7 @@ export default function EditOfficeInventoryPage() {
         tiefe: data.Tiefe != null ? String(data.Tiefe) : '',
         wodisNr: data.WODISNr || '',
         zustand: data.Zustand || 'GUT',
+        farbeId: data.FarbeID ? String(data.FarbeID) : '',
         raumId: data.RaumID ? String(data.RaumID) : '',
         benutzerId: data.BenutzerID ? String(data.BenutzerID) : '',
         notiz: data.Notiz || '',
@@ -220,6 +225,17 @@ export default function EditOfficeInventoryPage() {
       }
     } catch (err) {
       console.error('Fehler beim Laden der Kategorien:', err);
+    }
+  }
+
+  async function loadFarben() {
+    try {
+      const res = await fetch('/api/office-farben');
+      if (res.ok) {
+        setFarben(await res.json());
+      }
+    } catch (err) {
+      console.error('Fehler beim Laden der Farben:', err);
     }
   }
 
@@ -280,6 +296,7 @@ export default function EditOfficeInventoryPage() {
         tiefe: formData.tiefe ? Number(formData.tiefe) : null,
         wodisNr: formData.wodisNr || null,
         zustand: formData.zustand || 'GUT',
+        farbeId: formData.farbeId ? Number(formData.farbeId) : null,
         raumId: formData.raumId ? Number(formData.raumId) : null,
         benutzerId: formData.benutzerId ? Number(formData.benutzerId) : null,
         notiz: formData.notiz || null,
@@ -497,6 +514,20 @@ export default function EditOfficeInventoryPage() {
             {selectOptions.hint && (
               <p className="text-xs text-gray-500 mt-1">{selectOptions.hint}</p>
             )}
+          </div>
+
+          {/* Farbe */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Farbe
+            </label>
+            <SearchableSelect
+              options={farben.map(f => ({ value: String(f.ID), label: f.Name }))}
+              value={formData.farbeId}
+              onChange={(value) => setFormData(prev => ({ ...prev, farbeId: value }))}
+              placeholder="-- Keine Farbe --"
+              searchPlaceholder="Farbe suchen..."
+            />
           </div>
 
           {/* Seriennummer */}

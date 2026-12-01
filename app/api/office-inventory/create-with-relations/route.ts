@@ -34,6 +34,7 @@ export async function POST(req: NextRequest) {
       tiefe,
       wodisNr,
       zustand,
+      farbeId,
       raumId,
       benutzerId,
       notiz,
@@ -68,12 +69,14 @@ export async function POST(req: NextRequest) {
         Tiefe: tiefe != null ? parseFloat(tiefe) : null,
         WODISNr: wodisNr || null,
         Zustand: zustand || 'GUT',
+        FarbeID: farbeId ? parseInt(farbeId) : null,
         RaumID: raumId ? parseInt(raumId) : null,
         BenutzerID: benutzerId ? parseInt(benutzerId) : null,
         Notiz: notiz || null,
       },
       include: {
         Kategorie: true,
+        Farbe: true,
         Raum: {
           include: {
             GS: true,
@@ -99,6 +102,8 @@ export async function POST(req: NextRequest) {
       id: bueroInventar.ID,
       kategorieId: bueroInventar.KategorieID,
       kategorieName: bueroInventar.Kategorie?.Name || null,
+      farbeId: bueroInventar.FarbeID,
+      farbeName: bueroInventar.Farbe?.Name || null,
       bezeichnung: bueroInventar.Bezeichnung,
       beschreibung: bueroInventar.Beschreibung,
       inventarNr: bueroInventar.InventarNr,

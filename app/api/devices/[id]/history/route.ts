@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { apiErrorResponse } from '@/lib/apiError';
 import { prisma } from '@/lib/prismaClient';
 import { requireApiUser } from '@/lib/auth';
@@ -54,11 +55,20 @@ export async function GET(req: NextRequest, context: RouteContext) {
     }));
 
     // Bewegungshistorie (Raum- und Benutzerwechsel, analog Büroinventar)
-    const movements = await prisma.gerBewegung.findMany({
-      where: { GerID: deviceId },
-      include: { VonBenutzer: true, NachBenutzer: true },
-      orderBy: { ID: 'desc' },
-    });
+    // Separat abgesichert: Ohne Migration add_ger_bewegung.sql würde die
+    // komplette Historie mit 500 ausfallen — stattdessen entries liefern.
+    let movements: Prisma.GerBewegungGetPayload<{
+      include: { VonBenutzer: true; NachBenutzer: true };
+    }>[] = [];
+    try {
+      movements = await prisma.gerBewegung.findMany({
+        where: { GerID: deviceId },
+        include: { VonBenutzer: true, NachBenutzer: true },
+        orderBy: { ID: 'desc' },
+      });
+    } catch (movementError) {
+      console.warn('GerBewegung nicht lesbar (Migration add_ger_bewegung.sql ausstehend?):', movementError);
+    }
 
     return NextResponse.json({
       entries: history,

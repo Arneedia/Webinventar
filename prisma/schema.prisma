@@ -435,6 +435,13 @@ model BueroKategorie {
   HsModZuordnungen KAT_HS_MOD[]
 }
 
+// Normalisierte Farben für Büroinventar (Auswahl per Dropdown)
+model BueroFarbe {
+  ID       Int             @id @default(autoincrement())
+  Name     String          @unique
+  Inventar BueroInventar[]
+}
+
 // Büroinventar
 model BueroInventar {
   ID              Int              @id @default(autoincrement())
@@ -454,12 +461,14 @@ model BueroInventar {
   Tiefe           Decimal?
   WODISNr         String?          @unique
   Zustand         String?
+  FarbeID         Int?
   RaumID          Int?
   BenutzerID      Int?
   Notiz           String?
   Abgang          DateTime?
   AbgangGrund     String?
   Kategorie       BueroKategorie   @relation(fields: [KategorieID], references: [ID])
+  Farbe           BueroFarbe?      @relation(fields: [FarbeID], references: [ID])
   Raum            RAUM?            @relation(fields: [RaumID], references: [RaumID])
   Benutzer        Benutzer?        @relation(fields: [BenutzerID], references: [BenutzerID])
   Bewegungen      BueroBewegung[]

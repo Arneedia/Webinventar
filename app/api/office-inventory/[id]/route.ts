@@ -18,6 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { ID: parseInt(id) },
       include: {
         Kategorie: true,
+        Farbe: true,
         Raum: {
           include: {
             GS: true,
@@ -72,6 +73,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       tiefe,
       wodisNr,
       zustand,
+      farbeId,
       raumId,
       benutzerId,
       notiz,
@@ -109,16 +111,29 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         Tiefe: tiefe,
         WODISNr: wodisNr || null,
         Zustand: zustand,
+        FarbeID: farbeId === undefined ? current.FarbeID : farbeId,
         RaumID: raumId,
         BenutzerID: benutzerId,
         Notiz: notiz,
       },
       include: {
         Kategorie: true,
+        Farbe: true,
         Raum: true,
         Benutzer: true,
       },
     });
+
+    // Bewegung: Zustandsänderung protokollieren
+    if (current.Zustand !== zustand) {
+      await prisma.bueroBewegung.create({
+        data: {
+          InventarID: item.ID,
+          Typ: 'ZUSTANDSAENDERUNG',
+          Bemerkung: `Zustand: ${current.Zustand ?? '—'} → ${zustand ?? '—'}`,
+        },
+      });
+    }
 
     // Bewegung: Standortwechsel oder Zuweisung
     if (current.RaumID !== raumId || current.BenutzerID !== benutzerId) {
