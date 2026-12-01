@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.message }, { status: auth.status });
   }
-  if (!userHasAnyPermission(auth.user, [AvailablePermissions.ROOMS_MANAGE, AvailablePermissions.MASTER_DATA_EDIT])) {
+  if (!userHasAnyPermission(auth.user, [AvailablePermissions.ROOMS_EDIT, AvailablePermissions.ROOMS_MANAGE, AvailablePermissions.MASTER_DATA_EDIT])) {
     return NextResponse.json({ error: 'Keine Berechtigung für diese Aktion' }, { status: 403 });
   }
 

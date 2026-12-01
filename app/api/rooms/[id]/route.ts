@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prismaClient';
 import { requireApiUser, userHasAnyPermission } from '@/lib/auth';
-import { AvailablePermissions } from '@/lib/permissionGroups';
+import { AvailablePermissions, type Permission } from '@/lib/permissionGroups';
 
-async function requireRoomsManage(req: NextRequest) {
+async function requireRoomsPermission(req: NextRequest, permissions: Permission[]) {
   const auth = await requireApiUser(req);
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.message }, { status: auth.status });
   }
-  if (!userHasAnyPermission(auth.user, [AvailablePermissions.ROOMS_MANAGE, AvailablePermissions.MASTER_DATA_EDIT])) {
+  if (!userHasAnyPermission(auth.user, [...permissions, AvailablePermissions.ROOMS_MANAGE, AvailablePermissions.MASTER_DATA_EDIT])) {
     return NextResponse.json({ error: 'Keine Berechtigung für diese Aktion' }, { status: 403 });
   }
   return null;
@@ -19,7 +19,7 @@ interface RouteContext {
 }
 
 export async function PUT(req: NextRequest, context: RouteContext) {
-  const denied = await requireRoomsManage(req);
+  const denied = await requireRoomsPermission(req, [AvailablePermissions.ROOMS_EDIT]);
   if (denied) return denied;
 
   const { id } = await context.params;
@@ -69,7 +69,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(req: NextRequest, context: RouteContext) {
-  const denied = await requireRoomsManage(req);
+  const denied = await requireRoomsPermission(req, [AvailablePermissions.ROOMS_DELETE]);
   if (denied) return denied;
 
   const { id } = await context.params;

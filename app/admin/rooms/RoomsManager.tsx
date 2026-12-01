@@ -43,7 +43,12 @@ const emptyForm = {
   gefahrenstellen: [] as number[],
 };
 
-export default function RoomsManager() {
+interface RoomsManagerProps {
+  canEdit?: boolean;
+  canDelete?: boolean;
+}
+
+export default function RoomsManager({ canEdit = false, canDelete = false }: RoomsManagerProps) {
   const [rooms, setRooms] = useState<RoomRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -223,6 +228,7 @@ export default function RoomsManager() {
           </button>
         </div>
 
+        {canEdit ? (
         <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-gray-700">Raumname *</span>
@@ -316,6 +322,9 @@ export default function RoomsManager() {
             {success && !error && <span className="text-sm text-emerald-600">{success}</span>}
           </div>
         </form>
+        ) : (
+          <p className="text-sm text-gray-500">Nur Lesezugriff — Räume können nicht angelegt oder bearbeitet werden.</p>
+        )}
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white shadow-sm p-6">
@@ -382,21 +391,25 @@ export default function RoomsManager() {
                 sortable: false,
                 render: (_, room) => (
                   <div className="flex gap-3 justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(room)}
-                      className="text-primary-dark hover:underline text-xs font-medium"
-                    >
-                      Bearbeiten
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(room)}
-                      disabled={deletingId === room.RaumID}
-                      className="text-red-600 hover:underline disabled:text-red-300 text-xs font-medium"
-                    >
-                      {deletingId === room.RaumID ? 'Löscht…' : 'Löschen'}
-                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(room)}
+                        className="text-primary-dark hover:underline text-xs font-medium"
+                      >
+                        Bearbeiten
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(room)}
+                        disabled={deletingId === room.RaumID}
+                        className="text-red-600 hover:underline disabled:text-red-300 text-xs font-medium"
+                      >
+                        {deletingId === room.RaumID ? 'Löscht…' : 'Löschen'}
+                      </button>
+                    )}
                   </div>
                 ),
               },

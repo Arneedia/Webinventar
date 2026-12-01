@@ -1,7 +1,7 @@
 import { prisma } from './prismaClient';
 import type { Prisma } from '@prisma/client';
 
-export type LookupOption = { id: number; name: string | null; standort?: string | null };
+export type LookupOption = { id: number; name: string | null; standort?: string | null; gsName?: string | null };
 
 export type SerializableInventoryUser = {
   id: number;
@@ -77,6 +77,7 @@ export async function fetchInventoryLookups(): Promise<InventoryLookups> {
     }),
     prisma.rAUM.findMany({
       orderBy: { RaumName: 'asc' },
+      include: { GS: true },
     }),
   ]);
 
@@ -84,6 +85,11 @@ export async function fetchInventoryLookups(): Promise<InventoryLookups> {
     departments: departments.map((item) => ({ id: item.ABTID, name: item.ABTName })),
     statuses: statuses.map((item) => ({ id: item.StatusID, name: item.StatusName })),
     branches: branches.map((item) => ({ id: item.GSID, name: item.GSName })),
-    rooms: rooms.map((item) => ({ id: item.RaumID, name: item.RaumName, standort: item.Standort })),
+    rooms: rooms.map((item) => ({
+      id: item.RaumID,
+      name: item.RaumName,
+      standort: item.Standort,
+      gsName: item.GS?.GSName ?? null,
+    })),
   };
 }

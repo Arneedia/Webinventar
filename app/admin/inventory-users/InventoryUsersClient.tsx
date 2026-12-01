@@ -168,7 +168,7 @@ export default function InventoryUsersClient({
             <SearchableSelect
               options={lookups.rooms.map((r) => ({
                 value: r.id,
-                label: `${r.name ?? `Raum #${r.id}`}${r.standort ? ` (${r.standort})` : ''}`,
+                label: `${r.name ?? `Raum #${r.id}`}${r.standort ? ` (${r.standort})` : ''}${r.gsName ? ` · ${r.gsName}` : ''}`,
               }))}
               value={form.roomId}
               onChange={(v) => setForm((p) => ({ ...p, roomId: v }))}

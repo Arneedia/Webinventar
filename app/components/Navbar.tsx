@@ -105,8 +105,10 @@ export default async function Navbar() {
       href: '/admin/rooms',
       label: 'Raumverwaltung',
       show: !!user && (user.role === Roles.ADMIN || userHasAnyPermission(user, [
-        AvailablePermissions.ROOMS_MANAGE,
         AvailablePermissions.ROOMS_VIEW,
+        AvailablePermissions.ROOMS_EDIT,
+        AvailablePermissions.ROOMS_DELETE,
+        AvailablePermissions.ROOMS_MANAGE,
         AvailablePermissions.MASTER_DATA_EDIT,
       ])),
     },

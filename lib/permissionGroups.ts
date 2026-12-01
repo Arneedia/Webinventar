@@ -40,6 +40,8 @@ export const AvailablePermissions = {
 
   // Raumverwaltung
   ROOMS_VIEW: 'rooms:view',
+  ROOMS_EDIT: 'rooms:edit',
+  ROOMS_DELETE: 'rooms:delete',
   ROOMS_MANAGE: 'rooms:manage',
 
   // Stammdaten
@@ -132,7 +134,9 @@ export const PermissionCategories = [
     name: 'Raumverwaltung',
     permissions: [
       { key: AvailablePermissions.ROOMS_VIEW, label: 'Räume anzeigen' },
-      { key: AvailablePermissions.ROOMS_MANAGE, label: 'Räume verwalten' },
+      { key: AvailablePermissions.ROOMS_EDIT, label: 'Räume anlegen/bearbeiten' },
+      { key: AvailablePermissions.ROOMS_DELETE, label: 'Räume löschen' },
+      { key: AvailablePermissions.ROOMS_MANAGE, label: 'Räume verwalten (alle Rechte)' },
     ],
   },
   {
@@ -265,8 +269,14 @@ const PermissionImplications: Record<string, string[]> = {
   [AvailablePermissions.RELATIONS_DEVICES_EDIT]: [AvailablePermissions.RELATIONS_DEVICES_VIEW],
   [AvailablePermissions.RELATIONS_OFFICE_EDIT]: [AvailablePermissions.RELATIONS_OFFICE_VIEW],
 
-  // Räume verwalten → kann auch anzeigen
-  [AvailablePermissions.ROOMS_MANAGE]: [AvailablePermissions.ROOMS_VIEW],
+  // Räume verwalten → kann alles; bearbeiten/löschen → kann auch anzeigen
+  [AvailablePermissions.ROOMS_MANAGE]: [
+    AvailablePermissions.ROOMS_EDIT,
+    AvailablePermissions.ROOMS_DELETE,
+    AvailablePermissions.ROOMS_VIEW,
+  ],
+  [AvailablePermissions.ROOMS_EDIT]: [AvailablePermissions.ROOMS_VIEW],
+  [AvailablePermissions.ROOMS_DELETE]: [AvailablePermissions.ROOMS_VIEW],
 
   // Stammdaten bearbeiten → kann auch anzeigen
   [AvailablePermissions.MASTER_DATA_EDIT]: [AvailablePermissions.MASTER_DATA_VIEW],
