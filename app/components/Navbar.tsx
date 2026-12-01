@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { Database, ChevronDown, QrCode, ClipboardList, ArrowUpRight, ArrowDownLeft, Users, ClipboardCheck, Scan } from 'lucide-react';
+import { Database, QrCode, ClipboardList, ArrowUpRight, ArrowDownLeft, ClipboardCheck } from 'lucide-react';
 import { getCurrentUser, Roles, userHasPermission, userHasAnyPermission } from '@/lib/auth';
 import { AvailablePermissions } from '@/lib/permissionGroups';
 import MobileMenu from './MobileMenu';
+import NavDropdown from './NavDropdown';
 
 export default async function Navbar() {
   const user = await getCurrentUser();
@@ -103,7 +104,11 @@ export default async function Navbar() {
     {
       href: '/admin/rooms',
       label: 'Raumverwaltung',
-      show: !!user && (user.role === Roles.ADMIN || userHasPermission(user, AvailablePermissions.MASTER_DATA_EDIT)),
+      show: !!user && (user.role === Roles.ADMIN || userHasAnyPermission(user, [
+        AvailablePermissions.ROOMS_MANAGE,
+        AvailablePermissions.ROOMS_VIEW,
+        AvailablePermissions.MASTER_DATA_EDIT,
+      ])),
     },
     {
       href: '/admin/gefahrenstellen',
@@ -168,28 +173,10 @@ export default async function Navbar() {
             )}
 
             {inventoryLinks.some((l) => l.show) && (
-              <div className="relative group">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Inventar
-                  <ChevronDown className="w-4 h-4" />
-                </button>
-                <div className="hidden group-hover:flex group-focus-within:flex flex-col absolute left-0 top-full w-56 rounded-xl border border-gray-200 bg-white shadow-lg z-30">
-                  {inventoryLinks
-                    .filter((l) => l.show)
-                    .map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 first:rounded-t-xl last:rounded-b-xl"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                </div>
-              </div>
+              <NavDropdown
+                label="Inventar"
+                links={inventoryLinks.filter((l) => l.show)}
+              />
             )}
 
             {scanLink?.show && (
@@ -204,42 +191,22 @@ export default async function Navbar() {
             )}
 
             {processLinks.some((l) => l.show) && (
-              <div className="relative group">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Prozesse
-                  <ChevronDown className="w-4 h-4" />
-                </button>
-                <div className="hidden group-hover:flex group-focus-within:flex flex-col absolute left-0 top-full w-56 rounded-xl border border-gray-200 bg-white shadow-lg z-30">
-                  {processLinks
-                    .filter((l) => l.show)
-                    .map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 first:rounded-t-xl last:rounded-b-xl"
-                      >
-                        {link.href === '/protokolle' ? (
-                          <span className="inline-flex items-center gap-2">
-                            <ClipboardList className="w-4 h-4" /> {link.label}
-                          </span>
-                        ) : link.href === '/onboarding' ? (
-                          <span className="inline-flex items-center gap-2">
-                            <ArrowUpRight className="w-4 h-4" /> {link.label}
-                          </span>
-                        ) : link.href === '/offboarding' ? (
-                          <span className="inline-flex items-center gap-2">
-                            <ArrowDownLeft className="w-4 h-4" /> {link.label}
-                          </span>
-                        ) : (
-                          link.label
-                        )}
-                      </Link>
-                    ))}
-                </div>
-              </div>
+              <NavDropdown
+                label="Prozesse"
+                links={processLinks
+                  .filter((l) => l.show)
+                  .map((link) => ({
+                    ...link,
+                    icon:
+                      link.href === '/protokolle' ? (
+                        <ClipboardList className="w-4 h-4" />
+                      ) : link.href === '/onboarding' ? (
+                        <ArrowUpRight className="w-4 h-4" />
+                      ) : link.href === '/offboarding' ? (
+                        <ArrowDownLeft className="w-4 h-4" />
+                      ) : undefined,
+                  }))}
+              />
             )}
             {/* Benutzer-spezifische Links basierend auf Berechtigungen */}
             {userLinks.filter(link => link.show).map((link) => (
@@ -253,26 +220,11 @@ export default async function Navbar() {
             ))}
             {/* Admin-Links */}
             {showAdminMenu && (
-              <div className="relative group">
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Administration
-                  <ChevronDown className="w-4 h-4" />
-                </button>
-                <div className="hidden group-hover:flex group-focus-within:flex flex-col absolute right-0 top-full w-56 rounded-xl border border-gray-200 bg-white shadow-lg z-30">
-                  {adminLinks.filter((l) => l.show).map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 first:rounded-t-xl last:rounded-b-xl"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <NavDropdown
+                label="Administration"
+                links={adminLinks.filter((l) => l.show)}
+                align="right"
+              />
             )}
             {user ? (
               <>

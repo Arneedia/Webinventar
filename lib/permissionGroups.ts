@@ -38,6 +38,10 @@ export const AvailablePermissions = {
   // Inventur-Modus
   INVENTUR_MANAGE: 'inventur:manage',
 
+  // Raumverwaltung
+  ROOMS_VIEW: 'rooms:view',
+  ROOMS_MANAGE: 'rooms:manage',
+
   // Stammdaten
   MASTER_DATA_VIEW: 'master_data:view',
   MASTER_DATA_EDIT: 'master_data:edit',
@@ -122,6 +126,13 @@ export const PermissionCategories = [
     name: 'Inventur',
     permissions: [
       { key: AvailablePermissions.INVENTUR_MANAGE, label: 'Inventur-Modus verwenden' },
+    ],
+  },
+  {
+    name: 'Raumverwaltung',
+    permissions: [
+      { key: AvailablePermissions.ROOMS_VIEW, label: 'Räume anzeigen' },
+      { key: AvailablePermissions.ROOMS_MANAGE, label: 'Räume verwalten' },
     ],
   },
   {
@@ -253,6 +264,9 @@ const PermissionImplications: Record<string, string[]> = {
   ],
   [AvailablePermissions.RELATIONS_DEVICES_EDIT]: [AvailablePermissions.RELATIONS_DEVICES_VIEW],
   [AvailablePermissions.RELATIONS_OFFICE_EDIT]: [AvailablePermissions.RELATIONS_OFFICE_VIEW],
+
+  // Räume verwalten → kann auch anzeigen
+  [AvailablePermissions.ROOMS_MANAGE]: [AvailablePermissions.ROOMS_VIEW],
 
   // Stammdaten bearbeiten → kann auch anzeigen
   [AvailablePermissions.MASTER_DATA_EDIT]: [AvailablePermissions.MASTER_DATA_VIEW],

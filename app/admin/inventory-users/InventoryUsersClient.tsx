@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { InventoryLookups, SerializableInventoryUser } from '@/lib/inventoryUsers';
+import SearchableSelect from '@/app/components/SearchableSelect';
 
 type FormState = {
   name: string;
@@ -164,18 +165,16 @@ export default function InventoryUsersClient({
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-primary-dark">Raum</span>
-            <select
+            <SearchableSelect
+              options={lookups.rooms.map((r) => ({
+                value: r.id,
+                label: `${r.name ?? `Raum #${r.id}`}${r.standort ? ` (${r.standort})` : ''}`,
+              }))}
               value={form.roomId}
-              onChange={(e) => setForm((p) => ({ ...p, roomId: e.target.value }))}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-primary-dark focus:outline-none"
-            >
-              <option value="">Kein Raum</option>
-              {lookups.rooms.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name ?? `Raum #${r.id}`}{r.standort ? ` (${r.standort})` : ''}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setForm((p) => ({ ...p, roomId: v }))}
+              emptyLabel="Kein Raum"
+              searchPlaceholder="Raum oder Standort suchen..."
+            />
           </label>
           <label className="flex flex-col gap-1 text-sm">
             <span className="text-primary-dark">Abteilung</span>

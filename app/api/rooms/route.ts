@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prismaClient';
+import { requireApiUser, userHasAnyPermission } from '@/lib/auth';
+import { AvailablePermissions } from '@/lib/permissionGroups';
 
 export async function GET() {
   try {
@@ -22,6 +24,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await requireApiUser(req);
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.message }, { status: auth.status });
+  }
+  if (!userHasAnyPermission(auth.user, [AvailablePermissions.ROOMS_MANAGE, AvailablePermissions.MASTER_DATA_EDIT])) {
+    return NextResponse.json({ error: 'Keine Berechtigung für diese Aktion' }, { status: 403 });
+  }
+
   try {
     const { RaumName, Standort, Notiz, GSID, gefahrenstellen } = await req.json();
 
