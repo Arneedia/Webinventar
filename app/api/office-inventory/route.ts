@@ -3,6 +3,7 @@ import { apiErrorResponse } from '@/lib/apiError';
 import { prisma } from '@/lib/prismaClient';
 import { requireApiUser } from '@/lib/auth';
 import { AvailablePermissions } from '@/lib/permissionGroups';
+import { generateOfficeInventarNr } from '@/lib/officeInventarNr';
 
 // Liste aller Büroinventar-Einträge
 export async function GET(req: NextRequest) {
@@ -113,7 +114,7 @@ export async function POST(req: NextRequest) {
         KategorieID: kategorieId,
         Bezeichnung: bezeichnung,
         Beschreibung: beschreibung,
-        InventarNr: inventarNr,
+        InventarNr: inventarNr || (await generateOfficeInventarNr(kategorieId)),
         Seriennummer: seriennummer,
         Hersteller: hersteller,
         Modell: modell,

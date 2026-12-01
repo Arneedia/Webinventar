@@ -337,9 +337,10 @@ function ItemFormFields({
             <input
               type="text"
               value={form.inventarNr}
-              onChange={(e) => set('inventarNr')(e.target.value)}
-              placeholder={onGenerateNr ? 'Leer = automatisch' : ''}
-              className={inputClass}
+              readOnly
+              placeholder={onGenerateNr ? 'Wird automatisch generiert' : ''}
+              title="Die Inventarnummer wird automatisch generiert"
+              className={`${inputClass} bg-gray-50 text-gray-500 cursor-not-allowed`}
             />
             {onGenerateNr && (
               <button
@@ -380,17 +381,6 @@ function ItemFormFields({
             type="date"
             value={form.anschaffungsdatum}
             onChange={(e) => set('anschaffungsdatum')(e.target.value)}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <label className={label}>Anschaffungspreis (€)</label>
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.anschaffungspreis}
-            onChange={(e) => set('anschaffungspreis')(e.target.value)}
             className={inputClass}
           />
         </div>
@@ -987,10 +977,6 @@ export default function OfficeInventoryPage() {
               <div>
                 <div className="text-gray-500">Anschaffungsdatum</div>
                 <div className="font-medium text-gray-900">{formatDate(selectedItem.anschaffungsdatum)}</div>
-              </div>
-              <div>
-                <div className="text-gray-500">Anschaffungspreis</div>
-                <div className="font-medium text-gray-900">{formatCurrency(selectedItem.anschaffungspreis)}</div>
               </div>
               <div>
                 <div className="text-gray-500">WODIS Nr.</div>

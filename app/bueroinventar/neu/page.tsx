@@ -215,8 +215,10 @@ export default function NewOfficeInventoryPage() {
             <input
               type="text"
               value={inventarNr}
-              onChange={(e) => setInventarNr(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              readOnly
+              placeholder="Wird automatisch generiert"
+              title="Die Inventarnummer wird beim Speichern automatisch generiert"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
             />
           </div>
 
@@ -268,18 +270,6 @@ export default function NewOfficeInventoryPage() {
               type="date"
               value={anschaffungsdatum}
               onChange={(e) => setAnschaffungsdatum(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Anschaffungspreis (€)</label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={anschaffungspreis}
-              onChange={(e) => setAnschaffungspreis(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
             />
           </div>

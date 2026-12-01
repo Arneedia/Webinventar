@@ -458,9 +458,9 @@ export default function EditOfficeInventoryPage() {
             <input
               type="text"
               value={formData.inventarNr}
-              onChange={(e) => setFormData(prev => ({ ...prev, inventarNr: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              placeholder="z.B. INV-2026-001"
+              readOnly
+              title="Die Inventarnummer kann nicht geändert werden"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
             />
           </div>
 
@@ -536,22 +536,6 @@ export default function EditOfficeInventoryPage() {
               value={formData.anschaffungsdatum}
               onChange={(e) => setFormData(prev => ({ ...prev, anschaffungsdatum: e.target.value }))}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            />
-          </div>
-
-          {/* Anschaffungspreis */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Anschaffungspreis (€)
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              value={formData.anschaffungspreis}
-              onChange={(e) => setFormData(prev => ({ ...prev, anschaffungspreis: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              placeholder="0.00"
             />
           </div>
 
